@@ -592,7 +592,8 @@
       const idle = async (a, anchor) => {
         const id = claim(a);
         for (;;) {
-          const ox = (Math.random() - 0.5) * 240, oy = (Math.random() - 0.5) * 100;
+          const range = Math.min(240, W() * 0.5);  // smaller wander on phones
+          const ox = (Math.random() - 0.5) * range, oy = (Math.random() - 0.5) * range * 0.4;
           await go(a, () => { const p = pt(anchor); return { x: p.x + ox, y: p.y + oy }; });
           if (a.task !== id) return;
           if (Math.random() < 0.3) say(a, pick(chatter));
@@ -709,6 +710,7 @@
             const dn = a.done; a.done = null; dn();
           }
           a.el.style.transform = `translate(${a.x + a.dx * e}px, ${a.y + a.dy * e + scrollY * 0.4 * e}px)`;
+          a.el.classList.toggle("flip", a.x > W() - (W() < 640 ? 90 : 140));
           a.svg.style.rotate = `${Math.max(-25, Math.min(25, a.vx * 2.5))}deg`;
         });
         for (const b of boxes) {
@@ -721,6 +723,19 @@
       };
       requestAnimationFrame(frame);
     })();
+
+    // Experience entries collapse on phones; this button (hidden on desktop) expands one
+    document.querySelectorAll("#experience .exp-item").forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "exp-toggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "Details";
+      btn.addEventListener("click", () => {
+        btn.setAttribute("aria-expanded", item.classList.toggle("open"));
+      });
+      item.querySelector(".exp-company").after(btn);
+    });
 
     // Floating "Ask my portfolio" panel
     (() => {
@@ -859,6 +874,9 @@
           li.querySelector(".ask-label").textContent = c.label;
           li.querySelector("p").textContent = c.text;
           li.querySelector(".ask-jump").addEventListener("click", () => {
+            // expand a collapsed experience entry (phones) so the source is visible
+            const item = c.el.closest(".exp-item");
+            if (item) { item.classList.add("open"); item.querySelector(".exp-toggle")?.setAttribute("aria-expanded", "true"); }
             c.el.scrollIntoView({ behavior: "smooth", block: "center" });
             c.el.classList.remove("flash"); void c.el.offsetWidth; c.el.classList.add("flash");
           });

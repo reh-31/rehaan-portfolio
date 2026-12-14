@@ -107,6 +107,7 @@ a { color: inherit; text-decoration: none; }
    ============================ */
 .hero {
   min-height: 100vh;
+  min-height: 100svh;  /* phones: ignore the collapsing address bar */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -178,8 +179,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 .agent span {
+  position: absolute;
+  top: 16px;
+  left: 2px;
   display: flex;
-  margin: 16px 0 0 2px;
   font: 500 0.66rem var(--mono);
   color: var(--bg);
   background: var(--c);
@@ -197,6 +200,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 .agent.talking i { max-width: 16rem; margin-left: 0.5em; }
+
+/* near the right edge the label sits left of the pointer so it is not clipped */
+.agent.flip span { left: auto; right: 2px; }
 
 .agent.click svg { animation: agent-click 0.25s ease; }
 
@@ -399,8 +405,11 @@ a { color: inherit; text-decoration: none; }
   transition: transform 0.3s ease;
 }
 
-.project-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-.project-card:hover::before { transform: scaleX(1); }
+/* hover lift only on real pointers, so it doesn't stick after a tap on phones */
+@media (hover: hover) {
+  .project-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .project-card:hover::before { transform: scaleX(1); }
+}
 
 .project-header {
   display: flex;
@@ -547,6 +556,8 @@ a { color: inherit; text-decoration: none; }
   gap: 3rem;
   padding: 2.5rem 0;
 }
+
+.exp-toggle { display: none; }
 
 .exp-divider {
   border: none;
@@ -987,13 +998,79 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 640px) {
   .nav { padding: 1rem 1.25rem; }
-  .section { padding: 4rem 1.25rem; }
+  .section { padding: 3rem 1.25rem; }
+  .exp-list { margin-top: 1.5rem; }
+  .exp-left { flex-direction: row; gap: 0.75rem; }
+
+  /* swipeable rows instead of long vertical stacks; next card peeks in as a hint */
+  .projects-list,
+  #education .exp-list,
+  #certifications .exp-list {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 1.25rem;
+    margin-left: -1.25rem;
+    margin-right: -1.25rem;
+    padding: 0 1.25rem 0.5rem;
+    scrollbar-width: none;
+  }
+  .projects-list > *,
+  #education .exp-item,
+  #certifications .exp-item { flex: 0 0 85%; scroll-snap-align: start; }
+  #education .exp-divider,
+  #certifications .exp-divider { display: none; }
+  #education .exp-item,
+  #certifications .exp-item {
+    padding: 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+  /* experience: title + company only until "Details" is tapped */
+  #experience .exp-item:not(.open) .exp-right > :is(p:not(.exp-company), ul) { display: none; }
+  .exp-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.75rem 'Inter', system-ui, sans-serif;
+    color: var(--cream-dim);
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+  }
+  .exp-toggle::after { content: '+'; color: var(--accent); }
+  .exp-toggle[aria-expanded="true"]::after { content: '−'; }
+  /* the spec block already sums each project up */
+  .project-card ul { display: none; }
   .hero { padding: 5rem 1.25rem 2rem; }
   .contact-section { padding: 4rem 1.25rem 3rem; }
-  .footer { padding: 1.25rem; }
+  .footer { padding: 1.25rem; flex-wrap: wrap; gap: 0.5rem; }
+  /* compact nav: one tagline, icon-only links (text stays for screen readers) */
+  .nav-left { gap: 0.5rem; }
+  .nav-tagline { font-size: 0.7rem; }
+  .nav-tagline + .nav-tagline { display: none; }
+  .nav-cta { padding: 0.5rem 0.8rem; font-size: 0.66rem; }
+  .nav-links { gap: 0.25rem; }
+  .nav-links a { font-size: 0; padding: 0.5rem; }
+  .nav-links svg { width: 18px; height: 18px; }
+  .project-card { padding: 1.25rem; }
+  .statement { margin-bottom: 2.5rem; }
+  .exp-item { padding: 1.75rem 0; }
+  .contact-section { min-height: auto; }
+  .contact-headline { font-size: clamp(3rem, 17vw, 4rem); }
   .spec div { grid-template-columns: 4.5rem 1fr; }
   .ask-form { flex-wrap: wrap; padding: 0.75rem; }
   .ask-form button { width: 100%; }
+  .agent svg { width: 12px; height: 15px; }
+  .agent span { top: 12px; font-size: 0.56rem; padding: 0.08rem 0.35rem; }
+  .agent.flip span { right: 10px; }
+  .agent.talking i { max-width: 9rem; text-overflow: ellipsis; }
+  .agent-box span { font-size: 0.56rem; }
   .ask-fab { right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
   .ask-panel {
     right: 0;
